@@ -1,0 +1,99 @@
+#include <iostream>
+#include <vector>
+#include <string>
+#include <algorithm>
+
+struct Song {
+    std::string title;
+    std::string artist;
+    int duration; // in seconds
+};
+
+class Playlist {
+private:
+    std::string name;
+    std::vector<Song> songs;
+    
+public:
+    Playlist(const std::string& playlistName) : name(playlistName) {}
+    
+    void addSong(const Song& song) {
+        songs.push_back(song);
+        std::cout << "Added: " << song.title << " by " << song.artist << std::endl;
+    }
+    
+    void removeSong(const std::string& title) {
+        auto it = std::remove_if(songs.begin(), songs.end(),
+            [&](const Song& s) { return s.title == title; });
+        
+        if (it != songs.end()) {
+            songs.erase(it, songs.end());
+            std::cout << "Removed: " << title << std::endl;
+        } else {
+            std::cout << "Song not found!" << std::endl;
+        }
+    }
+    
+    void displayPlaylist() const {
+        std::cout << "\n--- Playlist: " << name << " ---" << std::endl;
+        for (const auto& song : songs) {
+            int min = song.duration / 60;
+            int sec = song.duration % 60;
+            std::cout << "- " << song.title << " by " << song.artist 
+                      << " (" << min << ":" << (sec < 10 ? "0" : "") << sec << ")" << std::endl;
+        }
+    }
+    
+    int getTotalDuration() const {
+        int total = 0;
+        for (const auto& song : songs) {
+            total += song.duration;
+        }
+        return total;
+    }
+};
+
+int main() {
+    Playlist myPlaylist("My Favorites");
+    int choice;
+    
+    do {
+        std::cout << "\n=== Music Playlist Manager ===" << std::endl;
+        std::cout << "1. Add Song" << std::endl;
+        std::cout << "2. Remove Song" << std::endl;
+        std::cout << "3. View Playlist" << std::endl;
+        std::cout << "4. Show Total Duration" << std::endl;
+        std::cout << "5. Exit" << std::endl;
+        std::cout << "Enter choice: ";
+        std::cin >> choice;
+        std::cin.ignore();
+        
+        if (choice == 1) {
+            Song newSong;
+            std::cout << "Enter song title: ";
+            std::getline(std::cin, newSong.title);
+            std::cout << "Enter artist: ";
+            std::getline(std::cin, newSong.artist);
+            std::cout << "Enter duration (seconds): ";
+            std::cin >> newSong.duration;
+            myPlaylist.addSong(newSong);
+        }
+        else if (choice == 2) {
+            std::string title;
+            std::cout << "Enter song title to remove: ";
+            std::getline(std::cin, title);
+            myPlaylist.removeSong(title);
+        }
+        else if (choice == 3) {
+            myPlaylist.displayPlaylist();
+        }
+        else if (choice == 4) {
+            int total = myPlaylist.getTotalDuration();
+            int min = total / 60;
+            int sec = total % 60;
+            std::cout << "Total duration: " << min << ":" << (sec < 10 ? "0" : "") << sec << std::endl;
+        }
+    } while (choice != 5);
+    
+    return 0;
+}
